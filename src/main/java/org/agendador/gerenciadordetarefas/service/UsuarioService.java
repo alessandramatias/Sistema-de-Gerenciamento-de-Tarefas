@@ -31,7 +31,7 @@ public class UsuarioService {
 
     }
 
-    public void deletar(Long id,UsuarioRequestDTO usuario) {
+    public void deletar(Long id) {
         if (!repository.existsById(id)) {
             throw new RuntimeException("Usuário não encontrado !");
         } else {
