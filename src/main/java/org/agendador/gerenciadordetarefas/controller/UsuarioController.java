@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Value;
 import org.agendador.gerenciadordetarefas.dto.request.UsuarioRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.UsuarioResponseDTO;
+import org.agendador.gerenciadordetarefas.entity.Usuario;
+import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,18 +27,21 @@ public class UsuarioController {
                 .body(usuarioService.criar(dto));
 
     }
+
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
 
 
         return ResponseEntity.ok(usuarioService.listarUsuarios());
     }
+
     @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> buscarPorId(
+    public ResponseEntity<?> buscarPorId(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(usuarioService.listarPorId(id));
     }
+
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> alterar(
             @PathVariable Long id,
