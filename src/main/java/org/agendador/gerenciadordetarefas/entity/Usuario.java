@@ -8,8 +8,6 @@ import java.util.List;
 @Entity
 @Table(name = "usuarios")
 @Data
-@Getter
-@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Usuario {
@@ -25,4 +23,6 @@ public class Usuario {
 
     @OneToMany(mappedBy = "usuario")
     private List<Tarefa> tarefas;
+
+
 }
