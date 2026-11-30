@@ -11,10 +11,11 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface UsuarioMapper {
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "tarefas", ignore = true)
+
     UsuarioResponseDTO toResponseDto(Usuario usuario);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "tarefas", ignore = true)
     Usuario toEntity(UsuarioRequestDTO dto);
 
     @Mapping(target = "id", ignore = true)
