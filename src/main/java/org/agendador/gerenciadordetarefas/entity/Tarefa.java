@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import jdk.jfr.Enabled;
 import lombok.*;
 
-@Enabled
+@Entity
 @Table(name = "tarefas")
 @Data
 @AllArgsConstructor

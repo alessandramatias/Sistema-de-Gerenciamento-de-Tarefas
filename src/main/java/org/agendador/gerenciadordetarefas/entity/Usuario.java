@@ -3,6 +3,7 @@ package org.agendador.gerenciadordetarefas.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -22,7 +23,7 @@ public class Usuario {
     private String telefone;
 
     @OneToMany(mappedBy = "usuario")
-    private List<Tarefa> tarefas;
+    private List<Tarefa> tarefas = new ArrayList<>();
 
 
 }

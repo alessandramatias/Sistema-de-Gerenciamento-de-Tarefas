@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping(name = "/usuarios")
+@RequestMapping("/usuarios")
 @AllArgsConstructor
 public class UsuarioController {
     private final UsuarioService usuarioService;
@@ -33,11 +33,10 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(
-            @PathVariable Long id) {
-
+    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.listarPorId(id));
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> alterar(

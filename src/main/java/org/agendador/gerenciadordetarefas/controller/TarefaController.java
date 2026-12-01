@@ -1,11 +1,9 @@
 package org.agendador.gerenciadordetarefas.controller;
 
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
 import org.agendador.gerenciadordetarefas.dto.request.AtualizarStatusRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.request.TarefaRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.TarefaResponseDTO;
-import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.service.TarefaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +12,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping(name = "/tarefas")
-@AllArgsConstructor
+@RequestMapping("/tarefas")
 public class TarefaController {
     private final TarefaService tarefaService;
+
+    public TarefaController(TarefaService tarefaService) {
+        this.tarefaService = tarefaService;
+    }
 
     @PostMapping
     public ResponseEntity<TarefaResponseDTO> criar(@Valid @RequestBody TarefaRequestDTO dto) {
@@ -28,8 +29,8 @@ public class TarefaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TarefaResponseDTO>> listarTodas() {
-        return ResponseEntity.ok(tarefaService.listarTodas());
+    public ResponseEntity<List<TarefaResponseDTO>> listarTodasTarefas() {
+        return ResponseEntity.ok(tarefaService.listarTodasTarefas());
     }
 
     @GetMapping("/{id}")

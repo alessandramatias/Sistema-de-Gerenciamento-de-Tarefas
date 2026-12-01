@@ -51,7 +51,7 @@ public class TarefaService {
         return tarefaMapper.toDto(tarefa);
     }
 
-    public List<TarefaResponseDTO> listarTodas() {
+    public List<TarefaResponseDTO> listarTodasTarefas() {
         return tarefaRepository.findAll()
                 .stream().map(tarefaMapper::toDto)
                 .toList();
