@@ -50,5 +50,18 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
+    @ExceptionHandler(StatusInvalidoException.class)
+    public ResponseEntity<String> handleStatusInvalido(
+            StatusInvalidoException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(TarefaConcluidaNaoPodeAlterarException.class)
+    public ResponseEntity<String> handleTarefaConcluidaNaoPodeAlterar(
+            TarefaConcluidaNaoPodeAlterarException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
 
 }

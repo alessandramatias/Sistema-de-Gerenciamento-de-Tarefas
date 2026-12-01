@@ -6,8 +6,7 @@ import org.agendador.gerenciadordetarefas.dto.response.TarefaResponseDTO;
 import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Tarefa;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
-import org.agendador.gerenciadordetarefas.exception.TarefaNaoEncontradaException;
-import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
+import org.agendador.gerenciadordetarefas.exception.*;
 import org.agendador.gerenciadordetarefas.mapper.TarefaMapper;
 import org.agendador.gerenciadordetarefas.repository.TarefaRepository;
 import org.agendador.gerenciadordetarefas.repository.UsuarioRepository;
@@ -35,7 +34,7 @@ public class TarefaService {
                         .count();
 
         if (pendentes >= 10) {
-            throw new IllegalStateException(
+            throw new LimiteDeTarefasAtingidoException(
                     "Usuário atingiu o limite de tarefas pendentes");
         }
         Tarefa tarefa = tarefaMapper.toEntity(tarefaRequestDTO);
@@ -64,7 +63,7 @@ public class TarefaService {
         Usuario usuario = usuarioRepository.findById(tarefaRequestDTO.usuarioId())
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado !  "));
         if (tarefa.getStatus() == Status.FINALIZADO) {
-            throw new RuntimeException("Tarefa concluida não pode ser editada !");
+            throw new StatusInvalidoException("Tarefa concluida não pode ser editada !");
         }
 
         tarefaMapper.updateTarefaFromDto(tarefaRequestDTO, tarefa);
@@ -79,6 +78,7 @@ public class TarefaService {
         if (!tarefaRepository.existsById(id)) {
             throw new TarefaNaoEncontradaException("Tarefa não encontrada !");
         } else {
+
             tarefaRepository.deleteById(id);
         }
 
@@ -93,7 +93,7 @@ public class TarefaService {
                 .orElseThrow(() ->
                         new TarefaNaoEncontradaException("Tarefa não encontrada"));
         if (tarefa.getStatus() == Status.FINALIZADO) {
-            throw new RuntimeException(
+            throw new TarefaConcluidaNaoPodeAlterarException(
                     "Uma tarefa concluída não pode ser alterada");
         }
 
