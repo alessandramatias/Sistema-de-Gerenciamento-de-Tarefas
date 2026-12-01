@@ -9,7 +9,8 @@ import org.mapstruct.MappingTarget;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring",
+        uses = TarefaMapper.class)
 public interface UsuarioMapper {
 
     UsuarioResponseDTO toResponseDto(Usuario usuario);

@@ -1,5 +1,9 @@
 package org.agendador.gerenciadordetarefas.dto.response;
 
+import org.agendador.gerenciadordetarefas.entity.Tarefa;
+
+import java.util.List;
+
 public record UsuarioResponseDTO(
         Long id,
 
@@ -7,7 +11,11 @@ public record UsuarioResponseDTO(
 
         String email,
 
-        String telefone
+        String telefone ,
 
-       ) {
+        List<TarefaResponseDTO> tarefas
+
+
+
+) {
 }
