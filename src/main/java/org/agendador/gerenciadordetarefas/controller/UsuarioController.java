@@ -2,11 +2,8 @@ package org.agendador.gerenciadordetarefas.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import lombok.Value;
 import org.agendador.gerenciadordetarefas.dto.request.UsuarioRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.UsuarioResponseDTO;
-import org.agendador.gerenciadordetarefas.entity.Usuario;
-import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.service.UsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
