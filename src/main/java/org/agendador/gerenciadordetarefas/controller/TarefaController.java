@@ -2,8 +2,10 @@ package org.agendador.gerenciadordetarefas.controller;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.agendador.gerenciadordetarefas.dto.request.AtualizarStatusRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.request.TarefaRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.TarefaResponseDTO;
+import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.service.TarefaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +49,11 @@ public class TarefaController {
 
         return ResponseEntity.noContent().build();
 
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TarefaResponseDTO> atualizarStatus(@PathVariable Long id, @RequestBody AtualizarStatusRequestDTO dto) {
+        return ResponseEntity.ok(tarefaService.atualizarStatus(id, dto.status()));
     }
 
 

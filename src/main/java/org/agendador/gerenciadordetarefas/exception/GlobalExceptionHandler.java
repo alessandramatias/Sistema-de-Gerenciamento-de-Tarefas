@@ -16,12 +16,37 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(ex.getMessage());
     }
+
     @ExceptionHandler(TarefaNaoEncontradaException.class)
     public ResponseEntity<String> handleTarefaNaoEncontrada(
             TarefaNaoEncontradaException ex) {
 
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(EmailJaCadastradoException.class)
+    public ResponseEntity<String> handleEmailJaCadastrado(
+            EmailJaCadastradoException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(LimiteDeTarefasAtingidoException.class)
+    public ResponseEntity<String> handleLimiteDeTarefasAtingido(
+            LimiteDeTarefasAtingidoException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(UsuarioPossuiTarefasAbertasException.class)
+    public ResponseEntity<String> handleUsuarioPossuiTarefasAbertas(
+            UsuarioPossuiTarefasAbertasException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
     }
 

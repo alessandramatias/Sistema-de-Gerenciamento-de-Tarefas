@@ -5,10 +5,12 @@ import org.agendador.gerenciadordetarefas.dto.request.UsuarioRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.UsuarioResponseDTO;
 import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
+import org.agendador.gerenciadordetarefas.exception.EmailJaCadastradoException;
+import org.agendador.gerenciadordetarefas.exception.LimiteDeTarefasAtingidoException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
+import org.agendador.gerenciadordetarefas.exception.UsuarioPossuiTarefasAbertasException;
 import org.agendador.gerenciadordetarefas.mapper.UsuarioMapper;
 import org.agendador.gerenciadordetarefas.repository.UsuarioRepository;
-import org.mapstruct.Mapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,12 +25,12 @@ public class UsuarioService {
     public UsuarioResponseDTO criar(UsuarioRequestDTO usuarioRequestDTO) {
 
         if (repository.existsByEmail(usuarioRequestDTO.email())) {
-            throw new RuntimeException("Esse email já está sendo usado !");
+            throw new EmailJaCadastradoException("Esse email já está sendo usado !");
         } else {
 
             Usuario usuario = mapper.toEntity(usuarioRequestDTO);
             if (usuario.getTarefas().size() >= 20) {
-                throw new IllegalStateException(
+                throw new LimiteDeTarefasAtingidoException(
                         "Limite de tarefas atingido");
             }
             Usuario usuarioSalvo = repository.save(usuario);
@@ -50,7 +52,7 @@ public class UsuarioService {
                         tarefa.getStatus() != Status.FINALIZADO);
 
         if (possuiTarefasAbertas) {
-            throw new RuntimeException(
+            throw new UsuarioPossuiTarefasAbertasException(
                     "Não é possível excluir usuário com tarefas pendentes");
         }
 
