@@ -1,17 +1,31 @@
 package org.agendador.gerenciadordetarefas.service;
 
+import org.agendador.gerenciadordetarefas.dto.request.TarefaRequestDTO;
+import org.agendador.gerenciadordetarefas.dto.response.TarefaResponseDTO;
+import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Tarefa;
+import org.agendador.gerenciadordetarefas.entity.Usuario;
+import org.agendador.gerenciadordetarefas.exception.LimiteDeTarefasAtingidoException;
+import org.agendador.gerenciadordetarefas.exception.TarefaNaoEncontradaException;
+import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.mapper.TarefaMapper;
 import org.agendador.gerenciadordetarefas.repository.TarefaRepository;
 import org.agendador.gerenciadordetarefas.repository.UsuarioRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TarefaServiceTest {
@@ -28,22 +42,177 @@ class TarefaServiceTest {
     @Mock
     TarefaMapper tarefaMapper;
 
+    Tarefa tarefa = new Tarefa();
 
 
     @Test
-    void deveCriarTarefaComSucesso() {
+    void deveCriarTarefaComSucessoQuandoUsuarioTiverMenosDe10TarefasPendentes() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+
+        List<Tarefa> tarefas = new ArrayList<>();
+
+        for (int i = 0; i < 6; i++) {
+            Tarefa tarefaExistente = new Tarefa();
+            tarefaExistente.setStatus(Status.PENDENTE);
+            tarefas.add(tarefaExistente);
+        }
+
+        usuario.setTarefas(tarefas);
+
+        TarefaRequestDTO dto = new TarefaRequestDTO(
+                "Estudar",
+                "Estudar JUnit",
+                1L,
+                Status.PENDENTE
+        );
+
+        Tarefa tarefa = new Tarefa();
+        tarefa.setId(1L);
+        tarefa.setTitulo("Estudar");
+
+        TarefaResponseDTO responseDTO = new TarefaResponseDTO(
+                1L,
+                "Estudar",
+                "Estudar JUnit",
+                Status.PENDENTE,
+                1L
+        );
+
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.of(usuario));
+
+        when(tarefaMapper.toEntity(dto))
+                .thenReturn(tarefa);
+
+        when(tarefaRepository.save(any(Tarefa.class)))
+                .thenReturn(tarefa);
+
+        when(tarefaMapper.toDto(tarefa))
+                .thenReturn(responseDTO);
+
+        TarefaResponseDTO resultado = tarefaService.criar(dto);
+
+
+        assertNotNull(resultado);
+
+        assertEquals(1L, resultado.id());
+
+        assertEquals(
+                "Estudar",
+                resultado.titulo()
+        );
+
+        verify(usuarioRepository)
+                .findById(1L);
+
+        verify(tarefaRepository)
+                .save(any(Tarefa.class));
     }
 
     @Test
+    void deveLancarUsuarioNaoEncontradoException() {
+        TarefaRequestDTO dto = new TarefaRequestDTO(
+                "Estudar",
+                "JUnit",
+                1L,
+                Status.PENDENTE
+        );
+
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                UsuarioNaoEncontradoException.class,
+                () -> tarefaService.criar(dto)
+        );
+    }
+
+
+    @Test
     void deveBuscarTarefaPorId() {
+        Tarefa tarefa = new Tarefa();
+        tarefa.setId(23L);
+        tarefa.setTitulo("estudar");
+
+        TarefaResponseDTO tarefaResponseDTO = new TarefaResponseDTO(
+                23L,
+                "estudar",
+                "estudar testes unitários",
+                Status.EM_ANDAMENTO,
+                23L
+        );
+        when(tarefaRepository.findById(23L))
+                .thenReturn(Optional.of(tarefa));
+        when(tarefaMapper.toDto(tarefa))
+                .thenReturn(tarefaResponseDTO);
+        TarefaResponseDTO result = tarefaService.buscarPorId(23L);
+
+        assertEquals(23L, result.id());
+
+
+    }
+
+    @Test
+    void deveTestarSeOLimiteDeTarefasPendentesPorUsuarioFoiAtingido() {
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        List<Tarefa> tarefas = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            Tarefa tarefa = new Tarefa();
+            tarefa.setStatus(Status.PENDENTE);
+            tarefas.add(tarefa);
+
+        }
+        usuario.setTarefas(tarefas);
+
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.of(usuario));
+
+        TarefaRequestDTO dto =
+                new TarefaRequestDTO(
+                        "Estudar",
+                        "estudar Junit",
+                        1L,
+                        Status.PENDENTE
+                );
+        LimiteDeTarefasAtingidoException exception =
+                assertThrows(
+                        LimiteDeTarefasAtingidoException.class,
+                        () -> tarefaService.criar(dto)
+                );
+
+        assertEquals(
+                "Usuário atingiu o limite de tarefas pendentes",
+                exception.getMessage()
+        );
+
+
     }
 
     @Test
     void deveLancarExcecaoQuandoTarefaNaoExiste() {
+        when(tarefaRepository.findById(1L))
+                .thenReturn(Optional.empty());
+        assertThrows(TarefaNaoEncontradaException.class,
+                () -> tarefaService.buscarPorId(1L));
     }
 
     @Test
-    void deletar() {
+    void deveDeletarTarefaComSucesso() {
+        Tarefa tarefa = new Tarefa();
+        tarefa.setId(1L);
+
+        when(tarefaRepository.findById(1L))
+                .thenReturn(Optional.of(tarefa));
+
+        tarefaService.deletar(1L);
+
+        verify(tarefaRepository)
+                .deleteById(1L);
+
+        verify(tarefaRepository)
+                .delete(tarefa);
     }
 
     @Test
