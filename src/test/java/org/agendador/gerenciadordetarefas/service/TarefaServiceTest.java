@@ -6,6 +6,7 @@ import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Tarefa;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
 import org.agendador.gerenciadordetarefas.exception.LimiteDeTarefasAtingidoException;
+import org.agendador.gerenciadordetarefas.exception.TarefaConcluidaNaoPodeAlterarException;
 import org.agendador.gerenciadordetarefas.exception.TarefaNaoEncontradaException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.mapper.TarefaMapper;
@@ -24,8 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class TarefaServiceTest {
@@ -42,7 +42,6 @@ class TarefaServiceTest {
     @Mock
     TarefaMapper tarefaMapper;
 
-    Tarefa tarefa = new Tarefa();
 
 
     @Test
@@ -201,21 +200,73 @@ class TarefaServiceTest {
     @Test
     void deveDeletarTarefaComSucesso() {
         Tarefa tarefa = new Tarefa();
+        tarefa.setId(23L);
+        tarefa.setStatus(Status.PENDENTE);
+
+        when(tarefaRepository.existsById(23L))
+                .thenReturn(true);
+
+        tarefaService.deletar(23L);
+
+        verify(tarefaRepository).deleteById(23L);
+
+
+    }
+
+    @Test
+    void deveAtualizarStatusDaTarefaComSucesso() {
+
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+
+        Tarefa tarefa = new Tarefa();
         tarefa.setId(1L);
+        tarefa.setStatus(Status.PENDENTE);
+
+        TarefaResponseDTO dto = new TarefaResponseDTO(1L, "estudar", "estudar Junit", Status.PENDENTE, 1L);
 
         when(tarefaRepository.findById(1L))
                 .thenReturn(Optional.of(tarefa));
 
-        tarefaService.deletar(1L);
+        when(tarefaRepository.save(any(Tarefa.class)))
+                .thenReturn(tarefa);
 
-        verify(tarefaRepository)
-                .deleteById(1L);
+        when(tarefaMapper.toDto(any(Tarefa.class)))
+                .thenReturn(dto);
 
-        verify(tarefaRepository)
-                .delete(tarefa);
+        TarefaResponseDTO resultado =
+                tarefaService.atualizarStatus(1L, Status.EM_ANDAMENTO);
+
+        assertNotNull(resultado);
+        assertEquals(Status.EM_ANDAMENTO, tarefa.getStatus());
+
+        verify(tarefaRepository).findById(1L);
+        verify(tarefaRepository).save(tarefa);
+        verify(tarefaMapper).toDto(tarefa);
+
+
     }
 
     @Test
-    void atualizarStatus() {
+    void deveLancarExcecaoQuandoTarefaJaEstiverFinalizada() {
+
+        Tarefa tarefa = new Tarefa();
+        tarefa.setId(1L);
+        tarefa.setStatus(Status.FINALIZADO);
+
+        when(tarefaRepository.findById(1L))
+                .thenReturn(Optional.of(tarefa));
+
+        assertThrows(
+                TarefaConcluidaNaoPodeAlterarException.class,
+                () -> tarefaService.atualizarStatus(
+                        1L,
+                        Status.EM_ANDAMENTO
+                )
+        );
+
+        verify(tarefaRepository).findById(1L);
+        verify(tarefaRepository, never())
+                .save(any());
     }
 }

@@ -1,7 +1,6 @@
 package org.agendador.gerenciadordetarefas.dto.response;
 
 import org.agendador.gerenciadordetarefas.entity.Status;
-
 public record TarefaResponseDTO(
         Long id,
 
@@ -12,4 +11,5 @@ public record TarefaResponseDTO(
         Status status,
 
         Long usuarioId) {
+
 }
