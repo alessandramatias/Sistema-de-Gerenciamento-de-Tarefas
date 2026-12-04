@@ -39,8 +39,7 @@ Este projeto foi criado com o objetivo de praticar conceitos importantes do ecos
 - Mockito
 
 
-##  Estrutura do Projeto
-
+# Estrutura do Projeto
 src
 ├── controller
 │   ├── UsuarioController
@@ -70,7 +69,6 @@ src
 │   └── TarefaService
 │
 └── GerenciadorDeTarefasApplication
-```
 
 ---
 
