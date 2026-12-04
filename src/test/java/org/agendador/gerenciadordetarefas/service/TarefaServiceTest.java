@@ -5,10 +5,7 @@ import org.agendador.gerenciadordetarefas.dto.response.TarefaResponseDTO;
 import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Tarefa;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
-import org.agendador.gerenciadordetarefas.exception.LimiteDeTarefasAtingidoException;
-import org.agendador.gerenciadordetarefas.exception.TarefaConcluidaNaoPodeAlterarException;
-import org.agendador.gerenciadordetarefas.exception.TarefaNaoEncontradaException;
-import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
+import org.agendador.gerenciadordetarefas.exception.*;
 import org.agendador.gerenciadordetarefas.mapper.TarefaMapper;
 import org.agendador.gerenciadordetarefas.repository.TarefaRepository;
 import org.agendador.gerenciadordetarefas.repository.UsuarioRepository;
@@ -41,7 +38,6 @@ class TarefaServiceTest {
 
     @Mock
     TarefaMapper tarefaMapper;
-
 
 
     @Test
@@ -109,6 +105,7 @@ class TarefaServiceTest {
                 .save(any(Tarefa.class));
     }
 
+
     @Test
     void deveLancarUsuarioNaoEncontradoException() {
         TarefaRequestDTO dto = new TarefaRequestDTO(
@@ -175,9 +172,9 @@ class TarefaServiceTest {
                         1L,
                         Status.PENDENTE
                 );
-        LimiteDeTarefasAtingidoException exception =
+        LimiteDeTarefasPendentesAtingidoException exception =
                 assertThrows(
-                        LimiteDeTarefasAtingidoException.class,
+                        LimiteDeTarefasPendentesAtingidoException.class,
                         () -> tarefaService.criar(dto)
                 );
 

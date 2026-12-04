@@ -1,12 +1,12 @@
 package org.agendador.gerenciadordetarefas.service;
 
 import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.agendador.gerenciadordetarefas.dto.request.UsuarioRequestDTO;
 import org.agendador.gerenciadordetarefas.dto.response.UsuarioResponseDTO;
 import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
 import org.agendador.gerenciadordetarefas.exception.EmailJaCadastradoException;
-import org.agendador.gerenciadordetarefas.exception.LimiteDeTarefasAtingidoException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioPossuiTarefasAbertasException;
 import org.agendador.gerenciadordetarefas.mapper.UsuarioMapper;
@@ -29,10 +29,7 @@ public class UsuarioService {
         } else {
 
             Usuario usuario = mapper.toEntity(usuarioRequestDTO);
-            if (usuario.getTarefas().size() >= 20) {
-                throw new LimiteDeTarefasAtingidoException(
-                        "Limite de tarefas atingido");
-            }
+
             Usuario usuarioSalvo = repository.save(usuario);
 
             return mapper.toResponseDto(usuarioSalvo);

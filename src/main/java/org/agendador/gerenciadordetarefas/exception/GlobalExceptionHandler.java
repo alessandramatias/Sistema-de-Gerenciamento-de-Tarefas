@@ -34,9 +34,9 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
-    @ExceptionHandler(LimiteDeTarefasAtingidoException.class)
-    public ResponseEntity<String> handleLimiteDeTarefasAtingido(
-            LimiteDeTarefasAtingidoException ex) {
+    @ExceptionHandler(LimiteDeTarefasPendentesAtingidoException.class)
+    public ResponseEntity<String> handleLimiteDeTarefasPendentesAtingido(
+            LimiteDeTarefasPendentesAtingidoException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());

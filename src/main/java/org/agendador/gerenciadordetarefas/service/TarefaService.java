@@ -34,7 +34,7 @@ public class TarefaService {
                         .count();
 
         if (pendentes >= 10) {
-            throw new LimiteDeTarefasAtingidoException(
+            throw new LimiteDeTarefasPendentesAtingidoException(
                     "Usuário atingiu o limite de tarefas pendentes");
         }
         Tarefa tarefa = tarefaMapper.toEntity(tarefaRequestDTO);
