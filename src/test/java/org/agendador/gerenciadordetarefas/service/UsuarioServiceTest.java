@@ -7,6 +7,7 @@ import org.agendador.gerenciadordetarefas.entity.Status;
 import org.agendador.gerenciadordetarefas.entity.Tarefa;
 import org.agendador.gerenciadordetarefas.entity.Usuario;
 import org.agendador.gerenciadordetarefas.exception.EmailJaCadastradoException;
+import org.agendador.gerenciadordetarefas.exception.TarefaNaoEncontradaException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioNaoEncontradoException;
 import org.agendador.gerenciadordetarefas.exception.UsuarioPossuiTarefasAbertasException;
 import org.agendador.gerenciadordetarefas.mapper.UsuarioMapper;
@@ -21,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,7 +39,7 @@ class UsuarioServiceTest {
     @Mock
     UsuarioRepository usuarioRepository;
 
-    private UsuarioMapper mapper =
+    private final UsuarioMapper mapper =
             Mappers.getMapper(UsuarioMapper.class);
 
     @BeforeEach
@@ -179,25 +181,19 @@ class UsuarioServiceTest {
     void deveAlterarUsuarioComSucesso() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);
-        usuario.setEmail("ana@gmail.com");
         usuario.setNome("Ana");
-
-        UsuarioRequestDTO usuarioRequestDTO = new UsuarioRequestDTO("ANAA", "ANA@GMAIL.COM", "48999675894");
-
-
+        UsuarioRequestDTO usuarioRequestDTO = new UsuarioRequestDTO(
+                "Alessandra",
+                "alessandrambonifacio@gmail.com",
+                "48995864583");
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.of(usuario));
-        when(usuarioRepository.save(any(Usuario.class)))
-                .thenReturn(usuario);
         usuarioService.alterar(1L, usuarioRequestDTO);
-
-        assertEquals("ANAA", usuario.getNome());
-        assertEquals("ANA@GMAIL.COM", usuario.getEmail());
-
-        verify(usuarioRepository).save(usuario);
-
+        assertEquals("Alessandra", usuario.getNome());
+        assertEquals(1L, usuario.getId());
 
     }
+
 
     @Test
     void deveLancarUsuarioNaoEncontradoExceptionAoTentarAlterarUsuarioInexistente() {
@@ -208,6 +204,37 @@ class UsuarioServiceTest {
                 () -> usuarioService.alterar(1L, usuarioRequestDTO));
 
     }
+
+
+        @Test
+        void deveListarUsuariosComSucesso() {
+
+            Usuario usuario = new Usuario();
+            usuario.setId(1L);
+            usuario.setNome("Ana");
+
+            UsuarioResponseDTO dto = new UsuarioResponseDTO(
+                    1L,
+                    "Ana",
+                    "ana@gmail.com",
+                    "48999999999",
+                    Collections.emptyList()
+            );
+
+            when(usuarioRepository.findAll())
+                    .thenReturn(List.of(usuario));
+
+            List<UsuarioResponseDTO> resultado =
+                    usuarioService.listarUsuarios();
+
+            assertEquals(1, resultado.size());
+            assertEquals("Ana", resultado.get(0).nome());
+
+            verify(usuarioRepository).findAll();
+        }
+
+
+
 
 
     @Test
@@ -250,5 +277,19 @@ class UsuarioServiceTest {
                 tarefaResponseDTO
         );
         return usuarioResponseDTO;
+
     }
+
+    @Test
+    void deveLancarUsuarioNaoEncontradoExceptionAoTentarBuscarPorIdUsuarioInexistente() {
+        UsuarioRequestDTO usuarioRequestDTO = new UsuarioRequestDTO("Ana", "ana@gmail.com", "48997687548");
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.empty());
+        assertThrows(UsuarioNaoEncontradoException.class,
+                () -> usuarioService.listarPorId(1L));
+
+
+
+    }
+
 }

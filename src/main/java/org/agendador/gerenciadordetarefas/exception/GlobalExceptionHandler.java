@@ -58,11 +58,5 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
-    @ExceptionHandler(StatusInvalidoException.class)
-    public ResponseEntity<String> handleStatusInvalido(
-            StatusInvalidoException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ex.getMessage());
-    }
 
 }

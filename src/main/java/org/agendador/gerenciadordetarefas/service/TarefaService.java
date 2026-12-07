@@ -63,7 +63,7 @@ public class TarefaService {
         Usuario usuario = usuarioRepository.findById(tarefaRequestDTO.usuarioId())
                 .orElseThrow(() -> new UsuarioNaoEncontradoException("Usuário não encontrado !  "));
         if (tarefa.getStatus() == Status.FINALIZADO) {
-            throw new StatusInvalidoException("Tarefa concluida não pode ser editada !");
+            throw new TarefaConcluidaNaoPodeAlterarException("Tarefa concluida não pode ser editada !");
         }
 
         tarefaMapper.updateTarefaFromDto(tarefaRequestDTO, tarefa);
