@@ -33,22 +33,14 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
 
-
+    @InjectMocks
     UsuarioService usuarioService;
 
     @Mock
     UsuarioRepository usuarioRepository;
 
-    private final UsuarioMapper mapper =
-            Mappers.getMapper(UsuarioMapper.class);
-
-    @BeforeEach
-    void setup() {
-        usuarioService = new UsuarioService(
-                usuarioRepository,
-                mapper
-        );
-    }
+    @Mock
+    private UsuarioMapper mapper;
 
 
     @Test
@@ -186,11 +178,29 @@ class UsuarioServiceTest {
                 "Alessandra",
                 "alessandrambonifacio@gmail.com",
                 "48995864583");
+        UsuarioResponseDTO responseDTO = new UsuarioResponseDTO(
+                1L,
+                "Alessandra",
+                "alessandrambonifacio@gmail.com",
+                "48995864583",
+                Collections.emptyList());
+
         when(usuarioRepository.findById(1L))
                 .thenReturn(Optional.of(usuario));
-        usuarioService.alterar(1L, usuarioRequestDTO);
-        assertEquals("Alessandra", usuario.getNome());
-        assertEquals(1L, usuario.getId());
+        when(usuarioRepository.save(any(Usuario.class)))
+                .thenReturn(usuario);
+        when(mapper.toResponseDto(any(Usuario.class)))
+                .thenReturn(responseDTO);
+
+        UsuarioResponseDTO resultado =
+                usuarioService.alterar(1L, usuarioRequestDTO);
+
+
+        assertEquals(1L, resultado.id());
+        assertEquals("Alessandra", resultado.nome());
+
+        verify(usuarioRepository).findById(1L);
+        verify(mapper).toResponseDto(any(Usuario.class));
 
     }
 
@@ -206,35 +216,36 @@ class UsuarioServiceTest {
     }
 
 
-        @Test
-        void deveListarUsuariosComSucesso() {
+    @Test
+    void deveListarUsuariosComSucesso() {
 
-            Usuario usuario = new Usuario();
-            usuario.setId(1L);
-            usuario.setNome("Ana");
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setNome("Ana");
 
-            UsuarioResponseDTO dto = new UsuarioResponseDTO(
-                    1L,
-                    "Ana",
-                    "ana@gmail.com",
-                    "48999999999",
-                    Collections.emptyList()
-            );
+        UsuarioResponseDTO dto = new UsuarioResponseDTO(
+                1L,
+                "Ana",
+                "ana@gmail.com",
+                "48999999999",
+                Collections.emptyList()
+        );
 
-            when(usuarioRepository.findAll())
-                    .thenReturn(List.of(usuario));
-
-            List<UsuarioResponseDTO> resultado =
-                    usuarioService.listarUsuarios();
-
-            assertEquals(1, resultado.size());
-            assertEquals("Ana", resultado.get(0).nome());
-
-            verify(usuarioRepository).findAll();
-        }
+        when(usuarioRepository.findAll())
+                .thenReturn(List.of(usuario));
+        when(mapper.toDtoList(List.of(usuario)))
+                .thenReturn(List.of(dto));
 
 
+        List<UsuarioResponseDTO> resultado =
+                usuarioService.listarUsuarios();
 
+        assertEquals(1, resultado.size());
+        assertEquals("Ana", resultado.get(0).nome());
+
+        verify(usuarioRepository).findAll();
+        verify(mapper).toDtoList(anyList());
+    }
 
 
     @Test
@@ -252,6 +263,9 @@ class UsuarioServiceTest {
         UsuarioResponseDTO usuarioResponseDTO = getUsuarioResponseDTO();
         when(usuarioRepository.findById(23L))
                 .thenReturn(Optional.of(usuario));
+        when(mapper.toResponseDto(any(Usuario.class)))
+                .thenReturn(usuarioResponseDTO);
+
 
         UsuarioResponseDTO result = usuarioService.listarPorId(23L);
 
@@ -287,7 +301,6 @@ class UsuarioServiceTest {
                 .thenReturn(Optional.empty());
         assertThrows(UsuarioNaoEncontradoException.class,
                 () -> usuarioService.listarPorId(1L));
-
 
 
     }
